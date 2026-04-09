@@ -1,0 +1,33 @@
+# Métricas
+import pandas as pd
+
+def generate_metrics(events):
+    rows = []
+
+    for e in events:
+        date = e["timestamp"][:10]
+        user = e["user_id"]
+        
+        if e["event"] == "search":
+            searches = 1
+            purchases = 0
+            amount = 0
+        else:
+            searches = 0
+            purchases = 1
+            amount = e["properties"]["amount"]
+        
+        rows.append({
+            "date": date,
+            "user_id": user,
+            "searches": searches,
+            "purchases": purchases,
+            "amount": amount
+        })
+
+    df = pd.DataFrame(rows)
+    
+    daily = df.groupby(["date", "user_id"]).sum().reset_index()
+    daily.rename(columns={"amount": "total_purchased_amount"}, inplace=True)
+
+    return daily

@@ -1,0 +1,46 @@
+#Limpieza de Datos
+
+from datetime import datetime
+import re
+
+def is_valid_timestamp(ts):
+    try:
+        datetime.fromisoformat(ts.replace("Z", ""))
+        return True
+    except:
+        return False
+
+def is_valid_phone(phone):
+    return bool(re.match(r"^\+?\d{10,15}$", str(phone)))
+
+def clean_events(events):
+    valid_events = []
+
+    for e in events:
+        if not e.get("user_id"):
+            continue
+        
+        if not is_valid_timestamp(e.get("timestamp", "")):
+            continue
+        
+        event_type = e.get("event", "").lower()
+        e["event"] = event_type
+        
+        props = e.get("properties", {})
+        
+        if event_type == "search":
+            if not all(k in props for k in ["origin", "destination", "date"]):
+                continue
+        
+        elif event_type == "purchase_complete":
+            if not all(k in props for k in ["amount", "payment_method", "phone"]):
+                continue
+            
+            if not is_valid_phone(props["phone"]):
+                continue
+        else:
+            continue
+        
+        valid_events.append(e)
+
+    return valid_events

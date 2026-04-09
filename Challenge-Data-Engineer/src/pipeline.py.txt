@@ -1,0 +1,17 @@
+#Cotrol de Flujo
+
+import json
+from cleaning import clean_events
+from metrics import generate_metrics
+
+def run_pipeline():
+    with open("../data/events.json", "r") as f:
+        events = json.load(f)
+
+    clean_data = clean_events(events)
+    metrics = generate_metrics(clean_data)
+
+    metrics.to_csv("../output/daily_metrics.csv", index=False)
+
+if __name__ == "__main__":
+    run_pipeline()

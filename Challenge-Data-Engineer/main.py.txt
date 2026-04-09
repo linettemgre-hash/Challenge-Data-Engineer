@@ -1,0 +1,18 @@
+from fastapi import FastAPI
+import pandas as pd
+
+app = FastAPI()
+
+df = pd.read_csv("../output/daily_metrics.csv")
+
+@app.get("/daily_stats")
+def get_stats(date: str):
+    data = df[df["date"] == date]
+
+    return {
+        "date": date,
+        "total_users": data["user_id"].nunique(),
+        "total_searches": int(data["searches"].sum()),
+        "total_purchases": int(data["purchases"].sum()),
+        "total_purchased_amount": int(data["total_purchased_amount"].sum())
+    }
